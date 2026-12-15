@@ -68,14 +68,19 @@ enforces the rules: no spending money you don't have, no selling shares you don'
 
 ## Status
 
-- [x] Market engine: trading rules, price movement, net worth, reproducible runs
+## Status
+
+- [x] Market engine: trading rules, price movement, net worth
 - [x] Traders that decide for themselves each day
-- [x] First AI trader: Alice trades using IFM K2 Horizon, Bob and Carol trade randomly
-- [x] AI replies validated before reaching the market (invalid replies become "hold")
-- [ ] Record and replay AI calls
-- [ ] Retry with feedback and rate-limit handling
-- [ ] All traders run by AI, in three model tiers
-- [ ] Manipulator and fact-checker
+- [x] AI trader: Alice trades using IFM K2 Horizon
+- [x] AI replies validated; invalid replies retried with feedback (max 3 attempts), then "hold"
+- [x] Record and replay: any run can be replayed exactly with no API calls
+- [x] Rate-limit and API error handling; recording saved after every call
+- [x] Each trader has their own random generator, so runs compare fairly
+- [x] Tests: test_retry.py and test_give_up.py
+- [ ] Forum: shared posts that traders read before deciding
+- [ ] All traders run by AI
+- [ ] Manipulator (fake news) and fact-checker
 - [ ] Experiment runs and results
 - [ ] AWS deployment
 ## Run it
