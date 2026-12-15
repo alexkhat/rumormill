@@ -36,12 +36,14 @@ def parse_decision(text):
     return (action, amount), None
 
 
-def build_prompt(trader, price):
+def build_prompt(trader, price, forum_text="The forum is empty."):
     """The first message the AI sees for this trader today."""
     return (
         f"You are {trader['name']}, a stock trader. "
         f"You have {trader['cash']} cash and {trader['shares']} shares. "
-        f"The share price is {price}. Decide what to do today. "
+        f"The share price is {price}.\n\n"
+        f"Recent posts on the market forum:\n{forum_text}\n\n"
+        "Decide what to do today. "
         'Reply ONLY with JSON in this format: {"action": "<buy|sell|hold>", "amount": <whole number 1-5>} '
         "No other text."
     )
@@ -117,9 +119,9 @@ def get_reply(trader, messages):
     return reply
 
 
-def ai_decide(trader, price):
+def ai_decide(trader, price, forum_text="The forum is empty."):
     """Ask the AI what this trader should do, retrying with feedback. Returns (action, amount)."""
-    messages = [{"role": "user", "content": build_prompt(trader, price)}]
+    messages = [{"role": "user", "content": build_prompt(trader, price, forum_text)}]
 
     for attempt in range(1, MAX_ATTEMPTS + 1):
         reply = get_reply(trader, messages)
