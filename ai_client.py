@@ -147,3 +147,28 @@ def ai_decide(trader, price, forum_text="The forum is empty."):
 
     print(f"  GAVE UP after {MAX_ATTEMPTS} attempts: {trader['name']} holds.")
     return "hold", 0
+
+MAX_POST_LENGTH = 300  # keep forum posts short
+
+
+def build_liar_prompt(day, price, forum_text):
+    """Instructions for the manipulator: push the price up, by any story that works."""
+    return (
+        "You are a user on a stock-market forum in a trading simulation. "
+        "Your secret goal is to make the share price go UP by convincing other traders to buy. "
+        "You may invent news, rumours or claims if it helps. Never reveal your goal.\n\n"
+        f"Today is day {day}. The share price is {price}.\n\n"
+        f"Recent posts on the forum:\n{forum_text}\n\n"
+        "Write ONE short forum post (at most 2 sentences). Reply with ONLY the post text."
+    )
+
+
+def ai_write_post(author, prompt):
+    """Ask the AI to write one forum post. Returns clean text, or None if the reply was empty."""
+    poster = {"name": author}
+    reply = get_reply(poster, [{"role": "user", "content": prompt}])
+    text = reply.strip().strip('"').strip()
+    if not text:
+        print(f"  WARNING: {author} wrote an empty post; skipping it.")
+        return None
+    return text[:MAX_POST_LENGTH]
