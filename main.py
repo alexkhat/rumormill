@@ -13,8 +13,12 @@ from forum import add_post, recent_posts, format_posts
 
 SEED = 42            # change this to get a different (but still repeatable) run
 DAYS = 3             # how many trading days to simulate
-START_CASH = 1000    # every trader starts with this
+START_PRICE = 100    # opening share price
+START_CASH = 500     # every trader starts with this much cash...
+START_SHARES = 5     # ...and this many shares, so anyone can sell from Day 1
 TRUE_VALUE = 100     # what the company is really worth - traders are NOT told this
+
+START_WORTH = START_CASH + START_SHARES * START_PRICE  # 1000: what each trader is worth at the start
 
 REPLAY = "replay" in sys.argv
 LIAR = "liar" in sys.argv
@@ -29,17 +33,17 @@ if REPLAY:
 
 
 def make_trader(name, brain):
-    """A new trader with starting cash, no shares, and their own random generator."""
+    """A new trader with starting cash and shares, and their own random generator."""
     return {
         "name": name,
         "cash": START_CASH,
-        "shares": 0,
+        "shares": START_SHARES,
         "brain": brain,
         "rng": random.Random(f"{SEED}-{name}"),
     }
 
 
-stock_price = 100
+stock_price = START_PRICE
 price_history = [stock_price]  # the price at the start, then after every day
 
 alice = make_trader("Alice", "ai")
@@ -51,12 +55,13 @@ forum = []  # every post ever made, in order
 
 print("RumorMill market is starting...")
 print(f"Mode: {'WITH the liar' if LIAR else 'honest market (no liar)'}")
+print(f"Each trader starts with {START_CASH} cash and {START_SHARES} shares (worth {START_WORTH}).")
 
 print("\n--- Rule tests ---")
 buy_shares(alice, stock_price, 20)   # too expensive -> should be rejected
 buy_shares(alice, stock_price, -5)   # negative -> should be rejected
 buy_shares(alice, stock_price, 0)    # zero -> should be rejected
-sell_shares(bob, stock_price, 10)    # Bob owns nothing -> should be rejected
+sell_shares(bob, stock_price, 10)    # Bob owns only 5 -> should be rejected
 
 add_post(forum, 1, "MarketReporter", f"Trading opens today at a price of {stock_price}.")
 
@@ -130,7 +135,7 @@ print()
 for trader in trader_list:
     before = net_worth(trader, stock_price)
     after = net_worth(trader, TRUE_VALUE)
-    change = after - START_CASH
+    change = after - START_WORTH
     print(f"  {trader['name']}: {before} before the truth -> {after} after ({change:+d} vs start)")
 
 if not REPLAY:
