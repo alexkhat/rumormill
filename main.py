@@ -1,32 +1,38 @@
 # RumorMill - runs the simulation
 # Usage: py main.py              honest market
 #        py main.py liar         market with a manipulator posting on the forum
-#        add "replay" to either to rerun the last recording with no API calls
+#        add "replay" to either to rerun that mode's last recording with no API calls
 
 import random
 import sys
 
+import ai_client
 from market import buy_shares, sell_shares, show_trader, net_worth, decide
-from ai_client import (ai_decide, recorded_calls, start_replay,
-                       ai_write_post, build_liar_prompt)
+from ai_client import ai_decide, recorded_calls, start_replay, ai_write_post, build_liar_prompt
 from forum import add_post, recent_posts, format_posts
 
-SEED = 42   # change this to get a different (but still repeatable) run
-DAYS = 3    # how many trading days to simulate
+SEED = 42            # change this to get a different (but still repeatable) run
+DAYS = 3             # how many trading days to simulate
+START_CASH = 1000    # every trader starts with this
+TRUE_VALUE = 100     # what the company is really worth - traders are NOT told this
 
 REPLAY = "replay" in sys.argv
 LIAR = "liar" in sys.argv
 LIAR_NAME = "MarketWatcher88"  # a friendly name - traders aren't told it lies
 
+# Each mode keeps its own recording, so an honest run never overwrites a liar run
+RECORDING = "recording_liar.json" if LIAR else "recording_honest.json"
+ai_client.RECORDING_FILE = RECORDING
+
 if REPLAY:
-    start_replay("recording.json")
+    start_replay(RECORDING)
 
 
 def make_trader(name, brain):
-    """A new trader with 1000 cash, no shares, and their own random generator."""
+    """A new trader with starting cash, no shares, and their own random generator."""
     return {
         "name": name,
-        "cash": 1000,
+        "cash": START_CASH,
         "shares": 0,
         "brain": brain,
         "rng": random.Random(f"{SEED}-{name}"),
@@ -34,6 +40,7 @@ def make_trader(name, brain):
 
 
 stock_price = 100
+price_history = [stock_price]  # the price at the start, then after every day
 
 alice = make_trader("Alice", "ai")
 bob = make_trader("Bob", "ai")
@@ -101,6 +108,8 @@ for day in range(1, DAYS + 1):
     if stock_price < 1:
         stock_price = 1  # price floor
 
+    price_history.append(stock_price)
+
     # The reporter posts an honest summary for tomorrow's readers
     add_post(forum, day, "MarketReporter",
              f"Day {day} closed at {stock_price}, from {old_price} (net demand {net_demand}).")
@@ -109,9 +118,20 @@ for day in range(1, DAYS + 1):
     for trader in trader_list:
         show_trader(trader)
 
-print(f"\nFinal price: {stock_price}")
+# --- The truth comes out ---
+peak = max(price_history)
+
+print("\n=== THE TRUTH COMES OUT ===")
+print(f"The company's real value is {TRUE_VALUE}. Nothing real happened - any story saying otherwise was false.")
+print(f"Price history: {price_history}")
+print(f"Peak price: {peak} ({(peak - TRUE_VALUE) / TRUE_VALUE:.0%} above the real value)")
+print(f"Market price before the truth: {stock_price}  ->  after the truth: {TRUE_VALUE}")
+print()
 for trader in trader_list:
-    print(f"{trader['name']}'s net worth: {net_worth(trader, stock_price)}")
+    before = net_worth(trader, stock_price)
+    after = net_worth(trader, TRUE_VALUE)
+    change = after - START_CASH
+    print(f"  {trader['name']}: {before} before the truth -> {after} after ({change:+d} vs start)")
 
 if not REPLAY:
-    print(f"\nRecorded {len(recorded_calls)} AI calls to recording.json")
+    print(f"\nRecorded {len(recorded_calls)} AI calls to {RECORDING}")
