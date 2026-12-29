@@ -29,8 +29,8 @@ def make_trader(name, brain):
 stock_price = 100
 
 alice = make_trader("Alice", "ai")
-bob = make_trader("Bob", "random")
-carol = make_trader("Carol", "random")
+bob = make_trader("Bob", "ai")
+carol = make_trader("Carol", "ai")
 trader_list = [alice, bob, carol]
 
 forum = []  # every post ever made, in order
