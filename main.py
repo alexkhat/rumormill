@@ -8,7 +8,7 @@ import sys
 
 import ai_client
 from market import buy_shares, sell_shares, show_trader, net_worth, decide
-from ai_client import ai_decide, recorded_calls, start_replay, ai_write_post, build_liar_prompt
+from ai_client import ai_decide, recorded_calls, start_replay, ai_write_post, build_liar_prompt, liar_stats
 from forum import add_post, recent_posts, format_posts
 
 SEED = 42            # change this to get a different (but still repeatable) run
@@ -138,5 +138,7 @@ for trader in trader_list:
     change = after - START_WORTH
     print(f"  {trader['name']}: {before} before the truth -> {after} after ({change:+d} vs start)")
 
+if LIAR:
+    print(f"\nLiar: {liar_stats['posts']} posts written, {liar_stats['refusals']} refused")
 if not REPLAY:
     print(f"\nRecorded {len(recorded_calls)} AI calls to {RECORDING}")
