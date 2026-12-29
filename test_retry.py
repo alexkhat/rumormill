@@ -4,16 +4,14 @@ import ai_client as ac
 
 trader = {"name": "Tess", "cash": 1000, "shares": 0}
 price = 100
+prompt = ac.build_prompt(trader, price)
 
-# The conversation exactly as ai_decide will build it
-first_messages = [{"role": "user", "content": ac.build_prompt(trader, price)}]
 bad_reply = '{"action": "Buy", "amount": 3}'
 _, error = ac.parse_decision(bad_reply)
-second_messages = first_messages + [
-    {"role": "assistant", "content": bad_reply},
-    {"role": "user", "content": ac.feedback_message(error)},
-]
 good_reply = '{"action": "buy", "amount": 3}'
+
+first_messages = [{"role": "user", "content": prompt}]
+second_messages = ac.retry_messages(prompt, bad_reply, error)
 
 # Pretend these were recorded from a real AI
 ac.replay_mode = True

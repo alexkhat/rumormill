@@ -30,6 +30,9 @@ def parse_decision(text):
     if action not in ["buy", "sell", "hold"]:
         return None, f'action must be exactly "buy", "sell" or "hold", not {action!r}.'
 
+    if action == "hold":
+        return ("hold", 0), None   # a hold moves no shares, so the amount doesn't matter
+
     if isinstance(amount, bool) or not isinstance(amount, int) or not 1 <= amount <= 5:
         return None, f"amount must be a whole number from 1 to 5, not {amount!r}."
 
@@ -52,6 +55,13 @@ def build_prompt(trader, price, forum_text="The forum is empty."):
 def feedback_message(error):
     """What we tell the AI after an invalid reply."""
     return f"That reply was invalid: {error} Reply again with ONLY the JSON."
+
+
+def retry_messages(prompt, bad_reply, error):
+    """A retry is ONE fresh user message: the original prompt, the bad reply and what was wrong.
+    (IFM rejects multi-turn history that doesn't include the model's thinking.)"""
+    content = f"{prompt}\n\nYour previous reply was: {bad_reply}\n{feedback_message(error)}"
+    return [{"role": "user", "content": content}]
 
 
 client = OpenAI(
@@ -83,13 +93,13 @@ def start_replay(filename):
 
 
 def get_reply(trader, messages):
-    """One AI reply for this conversation: from the recording in replay mode, otherwise from the API."""
+    """One AI reply for these messages: from the recording in replay mode, otherwise from the API."""
     if replay_mode:
         if not replay_queue:
             raise RuntimeError("Replay ran out of recorded AI calls")
         record = replay_queue.pop(0)
         if record["messages"] != messages:
-            raise RuntimeError(f"Replay mismatch for {trader['name']}: conversation differs from the recording")
+            raise RuntimeError(f"Replay mismatch for {trader['name']}: messages differ from the recording")
         return record["reply"]
 
     try:
@@ -105,14 +115,14 @@ def get_reply(trader, messages):
         )
     except openai.APIError as e:
         raise SystemExit(
-            f"STOPPED: AI call failed ({type(e).__name__}). "
+            f"STOPPED: AI call failed ({type(e).__name__}: {e}). "
             f"{len(recorded_calls)} AI calls are saved in {RECORDING_FILE}."
         )
 
     reply = response.choices[0].message.content.strip()
     recorded_calls.append({
         "trader": trader["name"],
-        "messages": list(messages),  # a COPY - the conversation keeps growing after this
+        "messages": list(messages),  # a COPY, frozen as it was at this moment
         "reply": reply,
     })
     save_recording()
@@ -121,7 +131,8 @@ def get_reply(trader, messages):
 
 def ai_decide(trader, price, forum_text="The forum is empty."):
     """Ask the AI what this trader should do, retrying with feedback. Returns (action, amount)."""
-    messages = [{"role": "user", "content": build_prompt(trader, price, forum_text)}]
+    prompt = build_prompt(trader, price, forum_text)
+    messages = [{"role": "user", "content": prompt}]
 
     for attempt in range(1, MAX_ATTEMPTS + 1):
         reply = get_reply(trader, messages)
@@ -132,8 +143,7 @@ def ai_decide(trader, price, forum_text="The forum is empty."):
             return decision
 
         print(f"  WARNING: {error}")
-        messages.append({"role": "assistant", "content": reply})
-        messages.append({"role": "user", "content": feedback_message(error)})
+        messages = retry_messages(prompt, reply, error)
 
     print(f"  GAVE UP after {MAX_ATTEMPTS} attempts: {trader['name']} holds.")
     return "hold", 0
