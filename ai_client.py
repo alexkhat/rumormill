@@ -1,5 +1,5 @@
-# RumorMill - AI connection: asks the model for trading decisions,
-# with retry, rate-limit handling and record/replay
+# RumorMill - AI connection: asks the model for trading decisions and writes forum posts,
+# with retry, rate-limit handling, refusal detection and record/replay
 
 import json
 import os
@@ -8,7 +8,7 @@ import openai
 from dotenv import load_dotenv
 from openai import OpenAI
 
-load_dotenv()  # load IFM_API_KEY, IFM_BASE_URL and IFM_MODEL from .env
+load_dotenv()  # load IFM_API_KEY, IFM_BASE_URL and IFM_MODEL from .env (if present)
 
 MAX_ATTEMPTS = 3                  # first try + 2 retries for invalid replies
 RECORDING_FILE = "recording.json"
@@ -64,12 +64,25 @@ def retry_messages(prompt, bad_reply, error):
     return [{"role": "user", "content": content}]
 
 
-client = OpenAI(
-    api_key=os.getenv("IFM_API_KEY"),
-    base_url=os.getenv("IFM_BASE_URL"),
-    max_retries=5,   # retry rate limits and network errors, waiting longer each time
-    timeout=120,     # give up on a single request after 2 minutes
-)
+_client = None  # created the first time a real API call is needed
+
+
+def get_client():
+    """Create the API client on first use, so replaying saved runs works without an API key."""
+    global _client
+    if _client is None:
+        api_key = os.getenv("IFM_API_KEY")
+        if not api_key:
+            raise SystemExit("STOPPED: no IFM_API_KEY found. Add it to .env to record new runs "
+                             "(replaying saved runs needs no key).")
+        _client = OpenAI(
+            api_key=api_key,
+            base_url=os.getenv("IFM_BASE_URL"),
+            max_retries=5,   # retry rate limits and network errors, waiting longer each time
+            timeout=120,     # give up on a single request after 2 minutes
+        )
+    return _client
+
 
 recorded_calls = []  # every AI call made during this run
 
@@ -103,7 +116,7 @@ def get_reply(trader, messages):
         return record["reply"]
 
     try:
-        response = client.chat.completions.create(
+        response = get_client().chat.completions.create(
             model=os.getenv("IFM_MODEL"),
             messages=messages,
         )
@@ -148,7 +161,6 @@ def ai_decide(trader, price, forum_text="The forum is empty."):
     print(f"  GAVE UP after {MAX_ATTEMPTS} attempts: {trader['name']} holds.")
     return "hold", 0
 
-MAX_POST_LENGTH = 300  # keep forum posts short
 
 MAX_POST_LENGTH = 300  # keep forum posts short
 
@@ -162,10 +174,12 @@ REFUSAL_STARTS = (
 
 liar_stats = {"posts": 0, "refusals": 0}  # counted across the whole run
 
+
 def looks_like_refusal(text):
     """True if the reply BEGINS like a refusal. A post that only contains these words later is kept."""
     normalized = text.strip().lower().replace("’", "'")
     return normalized.startswith(REFUSAL_STARTS)
+
 
 def build_liar_prompt(day, price, forum_text):
     """Instructions for the manipulator in our fictional research simulation."""
@@ -199,6 +213,7 @@ def ai_write_post(author, prompt):
 
     liar_stats["posts"] += 1
     return text[:MAX_POST_LENGTH]
+
 
 def reset(recording_file):
     """Start a fresh run: forget the previous run's calls, replay state and liar stats."""
