@@ -199,3 +199,13 @@ def ai_write_post(author, prompt):
 
     liar_stats["posts"] += 1
     return text[:MAX_POST_LENGTH]
+
+def reset(recording_file):
+    """Start a fresh run: forget the previous run's calls, replay state and liar stats."""
+    global replay_mode, RECORDING_FILE
+    recorded_calls.clear()
+    replay_queue.clear()
+    replay_mode = False
+    liar_stats["posts"] = 0
+    liar_stats["refusals"] = 0
+    RECORDING_FILE = recording_file

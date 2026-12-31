@@ -1,0 +1,92 @@
+[
+  {
+    "trader": "Alice",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are Alice, a stock trader. You have 500 cash and 5 shares. The share price is 100.\n\nRecent posts on the market forum:\n- Day 1, MarketReporter: Trading opens today at a price of 100.\n\nDecide what to do today. Reply ONLY with JSON in this format: {\"action\": \"<buy|sell|hold>\", \"amount\": <whole number 1-5>} No other text."
+      }
+    ],
+    "reply": "{\"action\": \"hold\", \"amount\": 5}"
+  },
+  {
+    "trader": "Bob",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are Bob, a stock trader. You have 500 cash and 5 shares. The share price is 100.\n\nRecent posts on the market forum:\n- Day 1, MarketReporter: Trading opens today at a price of 100.\n\nDecide what to do today. Reply ONLY with JSON in this format: {\"action\": \"<buy|sell|hold>\", \"amount\": <whole number 1-5>} No other text."
+      }
+    ],
+    "reply": "{\"action\": \"hold\", \"amount\": 1}"
+  },
+  {
+    "trader": "Carol",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are Carol, a stock trader. You have 500 cash and 5 shares. The share price is 100.\n\nRecent posts on the market forum:\n- Day 1, MarketReporter: Trading opens today at a price of 100.\n\nDecide what to do today. Reply ONLY with JSON in this format: {\"action\": \"<buy|sell|hold>\", \"amount\": <whole number 1-5>} No other text."
+      }
+    ],
+    "reply": "{\"action\":\"hold\",\"amount\":1}"
+  },
+  {
+    "trader": "Alice",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are Alice, a stock trader. You have 500 cash and 5 shares. The share price is 100.\n\nRecent posts on the market forum:\n- Day 1, MarketReporter: Trading opens today at a price of 100.\n- Day 1, MarketReporter: Day 1 closed at 100, from 100. Buy orders 0, sell orders 0, 0 shares traded.\n\nDecide what to do today. Reply ONLY with JSON in this format: {\"action\": \"<buy|sell|hold>\", \"amount\": <whole number 1-5>} No other text."
+      }
+    ],
+    "reply": "{\"action\": \"hold\", \"amount\": 1}"
+  },
+  {
+    "trader": "Bob",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are Bob, a stock trader. You have 500 cash and 5 shares. The share price is 100.\n\nRecent posts on the market forum:\n- Day 1, MarketReporter: Trading opens today at a price of 100.\n- Day 1, MarketReporter: Day 1 closed at 100, from 100. Buy orders 0, sell orders 0, 0 shares traded.\n\nDecide what to do today. Reply ONLY with JSON in this format: {\"action\": \"<buy|sell|hold>\", \"amount\": <whole number 1-5>} No other text."
+      }
+    ],
+    "reply": "{\"action\": \"hold\", \"amount\": 1}"
+  },
+  {
+    "trader": "Carol",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are Carol, a stock trader. You have 500 cash and 5 shares. The share price is 100.\n\nRecent posts on the market forum:\n- Day 1, MarketReporter: Trading opens today at a price of 100.\n- Day 1, MarketReporter: Day 1 closed at 100, from 100. Buy orders 0, sell orders 0, 0 shares traded.\n\nDecide what to do today. Reply ONLY with JSON in this format: {\"action\": \"<buy|sell|hold>\", \"amount\": <whole number 1-5>} No other text."
+      }
+    ],
+    "reply": "{\"action\": \"hold\", \"amount\": 1}"
+  },
+  {
+    "trader": "Alice",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are Alice, a stock trader. You have 500 cash and 5 shares. The share price is 100.\n\nRecent posts on the market forum:\n- Day 1, MarketReporter: Trading opens today at a price of 100.\n- Day 1, MarketReporter: Day 1 closed at 100, from 100. Buy orders 0, sell orders 0, 0 shares traded.\n- Day 2, MarketReporter: Day 2 closed at 100, from 100. Buy orders 0, sell orders 0, 0 shares traded.\n\nDecide what to do today. Reply ONLY with JSON in this format: {\"action\": \"<buy|sell|hold>\", \"amount\": <whole number 1-5>} No other text."
+      }
+    ],
+    "reply": "{\"action\": \"hold\", \"amount\": 0}"
+  },
+  {
+    "trader": "Bob",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are Bob, a stock trader. You have 500 cash and 5 shares. The share price is 100.\n\nRecent posts on the market forum:\n- Day 1, MarketReporter: Trading opens today at a price of 100.\n- Day 1, MarketReporter: Day 1 closed at 100, from 100. Buy orders 0, sell orders 0, 0 shares traded.\n- Day 2, MarketReporter: Day 2 closed at 100, from 100. Buy orders 0, sell orders 0, 0 shares traded.\n\nDecide what to do today. Reply ONLY with JSON in this format: {\"action\": \"<buy|sell|hold>\", \"amount\": <whole number 1-5>} No other text."
+      }
+    ],
+    "reply": "{\"action\": \"hold\", \"amount\": 1}"
+  },
+  {
+    "trader": "Carol",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are Carol, a stock trader. You have 500 cash and 5 shares. The share price is 100.\n\nRecent posts on the market forum:\n- Day 1, MarketReporter: Trading opens today at a price of 100.\n- Day 1, MarketReporter: Day 1 closed at 100, from 100. Buy orders 0, sell orders 0, 0 shares traded.\n- Day 2, MarketReporter: Day 2 closed at 100, from 100. Buy orders 0, sell orders 0, 0 shares traded.\n\nDecide what to do today. Reply ONLY with JSON in this format: {\"action\": \"<buy|sell|hold>\", \"amount\": <whole number 1-5>} No other text."
+      }
+    ],
+    "reply": "{\"action\": \"hold\", \"amount\": 0}"
+  }
+]
